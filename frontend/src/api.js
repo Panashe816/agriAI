@@ -2,7 +2,7 @@
 // FILE: frontend/src/api.js
 // =========================
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "https://agriai-gb3p.onrender.com";
 
 export async function predictImage(file) {
   const formData = new FormData();
