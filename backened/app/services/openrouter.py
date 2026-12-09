@@ -19,12 +19,10 @@ print("🔥 OPENROUTER FILE LOADED")
 print("📂 ENV PATH:", ENV_PATH)
 print("📂 ENV EXISTS:", ENV_PATH.exists())
 
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "qwen/qwen-2.5-vl")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-print("🔑 API KEY FOUND:", bool(OPENROUTER_API_KEY))
-print("🧠 DEFAULT MODEL:", OPENROUTER_MODEL)
+print("🔐 OpenRouter API key will be read from the runtime environment")
+print("🧠 Default model: qwen/qwen-2.5-vl")
 
 
 # =========================
@@ -39,10 +37,12 @@ def analyze_image_with_openrouter(image_bytes: bytes) -> dict:
 
     print("🚀 OpenRouter function EXECUTED")
 
-    if not OPENROUTER_API_KEY:
-        raise RuntimeError("❌ OPENROUTER_API_KEY is not set in environment variables")
+    # Read secrets at runtime so the key is supplied by the hosting environment.
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENROUTER_API_KEY is not set. Add it to the Render environment variables.")
 
-    model = OPENROUTER_MODEL or "qwen/qwen-2.5-vl"
+    model = os.getenv("OPENROUTER_MODEL", "qwen/qwen-2.5-vl")
     print("🧠 Using model:", model)
 
     try:
@@ -102,7 +102,7 @@ def analyze_image_with_openrouter(image_bytes: bytes) -> dict:
         }
 
         headers = {
-            "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+            "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
             "HTTP-Referer": "http://localhost",
             "X-Title": "Agri AI Project",
